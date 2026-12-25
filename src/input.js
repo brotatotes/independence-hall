@@ -1,6 +1,7 @@
+import {upstairs} from './upper-plan.js';
 import {footfall} from './steps.js';
-import {move} from './walk.js';
-export function controls(canvas,p,clear,draw,reset){
+import {travel} from './stairway.js';
+export function controls(canvas,p,clear,draw,reset,responsive=()=>true){
  const held=new Set(),pad=document.querySelector('#pad'),knob=pad.querySelector('i');
  const keys=['KeyW','KeyS','KeyD','KeyA','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyQ','KeyE'];
  let moved=false,stick=null,drag=null,forward=0,right=0,prev=0,id=0,dirty=false;
@@ -8,11 +9,12 @@ export function controls(canvas,p,clear,draw,reset){
  const tilt=d=>p.pitch=Math.max(-1.35,Math.min(1.35,p.pitch+d));
  function update(){
   const now=performance.now(),dt=Math.min(.4,(now-prev)/1000);prev=now;
+  if(!responsive())return;
   const turn=axis('ArrowRight','ArrowLeft'),pitch=axis('KeyQ','KeyE');
   p.yaw+=turn*1.37*dt;tilt(pitch*dt);
   const oldX=p.x,oldZ=p.z;
-  const walking=move(p,forward+axis('KeyW','KeyS')+axis('ArrowUp','ArrowDown'),right+axis('KeyD','KeyA'),dt,clear);
-  if(walking)footfall(p.x-oldX,p.z-oldZ,p.x);
+  const walking=travel(p,forward+axis('KeyW','KeyS')+axis('ArrowUp','ArrowDown'),right+axis('KeyD','KeyA'),dt,clear,upstairs);
+  if(walking)footfall(p.x-oldX,p.z-oldZ,p.x,p.z,p.y);
   dirty||=walking||!!turn||!!pitch;
  }
  function tick(){

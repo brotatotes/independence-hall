@@ -1,9 +1,14 @@
+import {tower} from './stairway.js';
+import {court} from './extension.js';
 import * as T from 'three';
 import {H,L,W,E,S,arcade,chamber as c} from './survey.js';
 import {tables,seats} from './furnishings.js';
 let seed=73;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
-function surface(scene,x,z,w,h,brick){
- const el=document.createElement('canvas');el.width=brick?1024:2048;el.height=2048;const ctx=el.getContext('2d',{willReadFrequently:true}),a=el.width,b=el.height;
+import {plan,upperFurniture,oval,ovalZ} from './upper-plan.js';
+import {second} from './extension.js';
+function surface(scene,x,z,w,h,brick,west=false,upper=false){
+ const stair=brick&&z>0;
+ const el=document.createElement('canvas');el.width=upper?3584:stair?1440:brick?1024:2048;el.height=upper?1536:stair?Math.round(1440*h/w):2048;const ctx=el.getContext('2d',{willReadFrequently:true}),a=el.width,b=el.height;
  ctx.fillStyle=brick?'#806857':'#472b1d';ctx.fillRect(0,0,a,b);
  if(brick){
   ctx.translate(a/2,b/2);ctx.rotate(Math.PI/4);
@@ -29,7 +34,24 @@ function surface(scene,x,z,w,h,brick){
   g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
  }
  function occlude(x,z,rx,rz,alpha='a9'){glow(x,z,rx,rz,'#180e08'+alpha)}
- if(brick){
+ if(upper){
+  for(const u of plan.windows){
+   glow(u,-h/2,2.24,4.778,'#daf0ff99');
+   if(Math.abs(u)>4){
+    glow(u,h/2,2.5,4.67,'#ffefbc9b');ctx.save();ctx.transform(1,0,-.28,-1,u,h/2+.03);
+    for(let i=-2;i<2;i++)for(let j=0;j<6;j++){ctx.fillStyle='#ffedb939';ctx.fillRect(.365*i,1.02+j*.51,.32,.453)}ctx.restore();
+   }
+  }
+  for(const [u,v,dx,dz] of upperFurniture){occlude(u,v-z,dx*.81,dz*1.19);occlude(u,v-z,dx*.59,dz*.749,'e1')}
+  occlude(oval,ovalZ-z,3.2,1.9,'fa');
+  for(let i=-15;i<=15;i++)if(plan.doors.every(u=>Math.abs(i-u)>1))occlude(i,-.312-z,1.21,.76,'7a');
+  for(const i of [-1,1])for(const v of [plan.axis,plan.mid])occlude(15.12*i,v-z,1.84,2.92);
+ }else if(stair){
+  glow(-3.7,-.08,5.7,2.65,'#deebff66');
+  occlude(2.45,0,1.69,7.8,'ee');occlude(1.57,tower.near+.35-z,.93,.91,'ef');
+  occlude(-2.7,3.82,2.2,2.83);occlude(0,4.7,4.24,2.26);
+  for(const s of [-1,1])occlude(s*1.52,-4.47,1.46,1.47);
+ }else if(brick){
   glow(1.38,-.97,4.21,4.32,'#ffebbc31');
   for(const i of [-1,1]){
    for(const j of arcade.axes){occlude(i*(H-.22),j,1.35,1.14);occlude(i*(H-.32),j,.79,.71,'ed')}
@@ -38,14 +60,25 @@ function surface(scene,x,z,w,h,brick){
   }
  }else{
   // Daylight pools and angled sash projections, deliberately soft at their edges.
-  for(const sx of c.sash){
+  for(const sx of west?court.sash.map(u=>court.east-u):c.sash){
    glow(sx,-S,2.3,4.7,'#d5eaff7a');glow(sx,S,2.35,4.75,'#fff5ca8c');
    ctx.save();ctx.transform(1,0,-.36,-1,sx-.15,S+.43);
-   const patch=document.createElement('canvas');patch.width=312;patch.height=660;const pen=patch.getContext('2d');
+   const patch=document.createElement('canvas');patch.width=312;patch.height=660;
+   // This filtered patch is read straight back into the CPU floor canvas.
+   // Avoid queuing a GPU blur and readback for each pane.
+   const pen=patch.getContext('2d',{willReadFrequently:true});
    pen.filter='blur(4px)';pen.fillStyle='#ffefb67e';
    for(let i=0;i<4;i++)for(let j=0;j<6;j++)pen.fillRect(27+i*65,30+j*100,58,92);
    ctx.drawImage(patch,-.858,1.36,1.716,3.83);ctx.restore();
   }
+  if(west){
+   const at=u=>court.east-u;
+   for(const i of [-1,1]){
+    for(const j of arcade.axes)occlude(court.east-.2,j,1.15,.98);
+    occlude(at(6),i*4.74,3.28,2.76,'ef');occlude(at(10),i*4.65,2.7,2.6);
+   }
+   occlude(at(court.bar),0,.32,3.45);occlude(at(court.front),0,1.02,5.4);
+  }else{
   for(const {x,z,w,depth} of tables){occlude(x,z,w*1.14,depth*1.21);occlude(x,z,w*.76,depth*.814,'ef');occlude(x,z,w*.61,depth*.61,'e4')}
   for(const {x,z} of seats){occlude(x,z,.54,.51);for(const i of [-1,1])for(const j of [-1,1])occlude(x+i*.18,z+j*.19,.123,.116)}
   for(const i of [-1,1]){
@@ -54,7 +87,21 @@ function surface(scene,x,z,w,h,brick){
   }
   occlude(E-1.65,c.focal,2.44,2.97,'ff');occlude(E-2.861,c.focal,.24,2.61,'fd');
  }
+ }
  const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
- const floor=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshLambertMaterial({map}));floor.rotation.x=-Math.PI/2;floor.position.set(x,0,z);floor.receiveShadow=true;scene.add(floor);
+ const floor=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshLambertMaterial({map}));floor.rotation.x=-Math.PI/2;floor.position.set(x,upper?second:0,z);floor.receiveShadow=true;scene.add(floor);
 }
 export function floors(scene){surface(scene,(W-H)/2,0,W+H,L*2,true);surface(scene,(W+E)/2,0,E-W,2*S,false)}
+
+export function courtFloor(scene){
+ const width=-H-court.west;
+ surface(scene,-H-width/2,0,width,2*court.side,false,true);
+}
+
+export function towerFloor(scene){
+ const {wall,south}=tower;
+ // One continuous brick surface including the reveal of the hall arch.
+ surface(scene,0,(L+south)/2,2*wall,south-L,true);
+}
+
+export function upperFloor(scene){surface(scene,0,(plan.north+L)/2,2*plan.end,L-plan.north,false,false,true)}

@@ -100,19 +100,19 @@ function entablature(w){
   if(j<count-1)panel(x+.3,5.48,.249,.313,.273);
  }
 }
-// Only the reveal is modeled. A softly graduated screen closes the cut at
-// the edge of the survey area rather than inventing a neighbouring room.
-function limit(x){
+// A pair of reveals meet across the open arcade.
+function limit(x,sill=true){
  piece('spandrel',()=>{
   const profile=new T.Shape();profile.moveTo(-1.51,0);profile.lineTo(-1.02,0);
   profile.absarc(0,0,1.02,Math.PI,0,true);profile.lineTo(1.51,0);profile.lineTo(1.51,1.44);profile.lineTo(-1.51,1.44);profile.closePath();
   return new T.ExtrudeGeometry(profile,{depth:.35,bevelEnabled:false,curveSegments:18});
  },paint,x,a.spring,-.352,1,1,1);
  for(const s of signs)box(paint,x+s*1.267,1.826,-.197,.49,3.652,.388);
+ if(!sill)return;
  box(mid,x,.027,-.135,2.08,.054,.459);
  box(0xb08b54,x,.056,.042,2.05,.009,.024);
 }
-function screens(scene){
+function screens(scene,extend){
  const el=document.createElement('canvas');el.width=224;el.height=480;
  const ctx=el.getContext('2d'),g=ctx.createRadialGradient(112,167,2,112,192,300);
  for(const [k,col] of [[0,'#b4b7ad'],[.44,'#7b8682'],[.73,'#4b5755'],[1,'#283335']])g.addColorStop(k,col);
@@ -123,6 +123,7 @@ function screens(scene){
  const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;
  const glass=new T.MeshBasicMaterial({map}),plane=new T.PlaneGeometry(2.456,4.99);
  for(const z of [-3.02,0,3.02,L]){
+  if(extend&&z!==L)continue;
   const end=z===L,mesh=new T.Mesh(plane,glass);mesh.rotation.y=end?south:west;
   mesh.position.set(end?0:-H-.347,2.488,end?L+.347:z);scene.add(mesh);
  }
@@ -132,13 +133,13 @@ function pedestal(x){
  molding(x,0,-.328,.904,[[.167,.851,paint],[.045,.827,edge],[.058,.79,mid]]);
  molding(x,.958,-.316,.89,[[.043,.786,shadow],[.047,.806,paint],[.077,.863,edge]]);
 }
-function hallSide(open){
+function hallSide(open,extend=false){
  if(!open)portalWall();
  for(const x of a.axes){pedestal(x);
   shaft(x,.145,a.base,a.cap,a.radius);
  }
  for(const x of [-3.02,0,3.02]){arch(x);
-  if(open)limit(x);
+  if(open)limit(x,!extend);
   else if(x){niche(x);box(paint,x,.55,.113,2.178,1.1,.28);molding(x,1,.01,2.35,[[.047,.282,mid],[.074,.316,high]])}
  }
  for(const s of signs){const x=s*5.45;if(open)box(mid,x,2.55,-.06,1.105,5.1,.12);
@@ -146,12 +147,12 @@ function hallSide(open){
  }
  box(mid,0,5.503,-.14,2*L,.998,.28);entablature(2*L);
 }
-export function hall(scene){
- screens(scene);
- at(H,0,0,east,()=>hallSide(false));at(-H,0,0,west,()=>hallSide(true));
+export function hall(scene,extend=false,openTower=false){
+ if(!openTower)screens(scene,extend);
+ at(H,0,0,east,()=>hallSide(false));at(-H,0,0,west,()=>hallSide(true,extend));
  for(const s of signs)at(0,0,L*s,s===1?south:0,()=>{
   if(s===1){
-   limit(0);for(const i of signs)box(paint,i*(H+1.51)/2,2.556,-.094,H-1.51,5.113,.185);
+   limit(0,!openTower);for(const i of signs)box(paint,i*(H+1.51)/2,2.556,-.094,H-1.51,5.113,.185);
    box(paint,0,5.5,-.094,2*H,1,.185);
   }else box(paint,0,3,-.094,2*H,6,.185);
   arch(0);entablature(2*H);
@@ -175,19 +176,22 @@ function sky(sign){
  const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;
  return new T.MeshBasicMaterial({map,side:T.DoubleSide});
 }
-function windowWall(scene,sign){
+function windowWall(scene,sign,room){
  const light=sky(sign);
- const origin=(W+E)/2,w=E-W;
- at(origin,0,S*sign,sign===1?south:0,()=>{
+ const origin=room?(room.east+room.west)/2:(W+E)/2,w=room?room.depth:E-W;
+ const side=room?room.side:S,sash=room?room.sash.map(u=>room.east-u):c.sash;
+ at(origin,0,side*sign,sign===1?south:0,()=>{
   box(mid,0,.567,-.092,w,1.134,.184);box(paint,0,5.09,-.09,w,1.82,.18);
   molding(0,0,0,w,[[.194,.084,mid],[.054,.11,edge],[.047,.075,paint]]);
-  molding(0,1.033,0,w,[[.052,.088,shadow],[.091,.118,paint],[.037,.164,edge]]);crown(w,4.32);
-  const centers=c.sash.map(x=>(x-origin)*-sign).sort((a,b)=>a-b);let l=-w/2;
+  molding(0,1.033,0,w,[[.052,.088,shadow],[.091,.118,paint],[.037,.164,edge]]);
+  if(room)entablature(w);else crown(w,4.32);
+  const centers=sash.map(x=>(x-origin)*-sign).sort((a,b)=>a-b);let l=-w/2;
   for(const u of [...centers,w/2+1.017]){
    const d=u-1.017-l,x=l+d/2;
-   box(paint,x,2.657,-.088,d,3.062,.176);panel(x,2.784,0,d-.265,2.929);panel(x,.654,0,d-.11,.535);l=u+1.017;
+   box(paint,x,2.657,-.088,d,3.062,.176);if(!room)panel(x,2.784,0,d-.265,2.929);panel(x,.654,0,d-.11,.535);l=u+1.017;
   }
   for(const x of centers){
+   if(room)panel(x,4.69,0,2.37,.375);
    panel(x,.654,0,1.97,.535);box(edge,x,1.165,-.23,2.218,.108,.799);
    box(paint,x,4.339,-.188,2.086,.46,.536);
    frameBox(high,x,2.68,.04,2.311,3.17,.082,.117);frameBox(mid,x,2.68,.08,2.239,3.095,.039,.071);
@@ -197,7 +201,7 @@ function windowWall(scene,sign){
    box(high,x,2.659,-.556,1.63,2.983,.086);
    for(let i=-2;i<=2;i++)box(edge,x+i*c.sashWidth/4,2.635,-.433,i%2===0&&i!==0?.059:.032,2.852,.079);
    for(let i=-3;i<=3;i++)box(edge,x,2.635+i*(c.head-c.sill)/6,-.429,1.46,i%3===0?.064:.029,.082);
-   const pane=new T.Mesh(new T.PlaneGeometry(1.477,2.789),light);pane.position.set(origin-sign*x,2.635,sign*(S+.489));scene.add(pane);
+   const pane=new T.Mesh(new T.PlaneGeometry(1.477,2.789),light);pane.position.set(origin-sign*x,2.635,sign*(side+.489));scene.add(pane);
   }
  });
 }
@@ -234,3 +238,6 @@ export function assembly(scene){
  });
  box(walnut,E-1.425,.08,c.focal,2.85,.16,3.18);box(0x84512c,E-1.23,.233,c.focal,2.46,.17,2.531);railing();
 }
+
+// Shared millwork, in local wall coordinates.
+export {hallSide,windowWall,entablature,surround,doorLeaf,sky,arch,limit};

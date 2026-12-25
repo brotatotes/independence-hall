@@ -2,6 +2,7 @@
 // in pixels of each uncropped Library of Congress plate. +z faces south.
 export const plates={
  hall:{width:464,height:640,x:-2.36,y:1.64,z:0,yaw:0,f:498,cx:235,cy:372},
+ tower:{width:640,height:466,x:0,y:8.83,z:7.62,yaw:Math.PI/2,f:437,cx:323,cy:57},
  assembly:{width:1024,height:741,x:8.12,y:1.59,z:4.02,yaw:-Math.PI/2,f:879,cx:373,cy:507}
 };
 export function frame(camera,plate){

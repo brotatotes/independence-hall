@@ -3,7 +3,7 @@ import {piece,box,ball,bead,post,line,at,east,west,black,walnut} from './atelier
 import {chamber as c,E} from './survey.js';
 export const tables=[],seats=[];
 const signs=[-1,1],timber=0x36251c,gold=0xac7b3a;
-function windsor(timber){
+export function windsor(timber){
  for(const i of signs){for(const j of signs){box(timber,i*.166,.219,j*.168,.028,.451,.028,j*-.128,0,i*.12);post(timber,i*.16,.265,j*.16,.021,.105,1,8)}
   box(timber,i*.17,.18,0,.022,.024,.349);
   line(timber,.208*i,.442,.239*i,.829,-.167,.031);
@@ -27,7 +27,7 @@ function drape(){
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(idx);g.computeVertexNormals();return g;
 }
-function desk(w,d,col){
+export function desk(w,d,col){
  for(const s of signs)for(const t of signs)post(walnut,s*(w/2-.085),.368,t*(d/2-.085),.032,.736,1.35,10);
  box(col,0,.756,0,w,.048,d);
  for(const i of signs){
