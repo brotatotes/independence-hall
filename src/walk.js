@@ -28,7 +28,9 @@ export function boundaries(tables,seats){
 }
 export function move(p,forward,right,dt,clear){
  const length=Math.hypot(forward,right);if(!length)return false;
- const n=Math.max(1,Math.ceil(dt*45)),s=1.62*dt/n/Math.max(1,length),a=Math.cos(p.yaw)*s,b=Math.sin(p.yaw)*s;
+ // Bound each collision step by distance, independent of pace or frame rate.
+ const distance=2*dt; // metres at full input, shared by the pad and keys
+ const n=Math.max(1,Math.ceil(distance/.036)),s=distance/n/Math.max(1,length),a=Math.cos(p.yaw)*s,b=Math.sin(p.yaw)*s;
  const dx=a*forward-b*right,dz=b*forward+a*right,x=p.x,z=p.z;
  for(let i=0;i<n;i++){
   if(dx&&clear(p.x+dx,p.z))p.x+=dx;
