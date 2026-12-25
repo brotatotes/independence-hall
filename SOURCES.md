@@ -1,0 +1,30 @@
+# Reading the rooms
+
+This is a reconstruction, not a record of any one day. The architectural baseline is the [Historic American Buildings Survey, PA-1430, Independence Hall, Philadelphia](https://www.loc.gov/item/pa0939/), Library of Congress, Prints & Photographs Division. The measured sheets and the older photographs show different restoration states. The setting of desks is illustrative. It does not claim to reproduce 1776, today's museum installation or every irregularity of the building.
+
+## How to read the plan
+
+* [9 · First floor](https://cdn.loc.gov/service/pnp/habshaer/pa/pa0900/pa0939/sheet/00009v.jpg). North points down; the Assembly Room is east, on the left. **Printed dimensions**: Central Hall 39′5″ north–south by 19′11″ east–west; Assembly Room 40′4″ east–west by 38′6″ north–south. Room labels establish the nominal envelopes, not clearances between every projecting molding. Herringbone brick, random-width yellow pine, painted wood, marble and brick hearths follow the material key.
+* **Scaled estimates**, in metres: take the hall centre at the east door axis as (0,0), x east and z south. Hall east wall x=3.04; passage about 0.65 deep by 1.35 wide, leaves opening east. The opening is approximately halfway along both walls (6.0 and 5.87 from their respective north ends). Bar 3.07 east of the Assembly threshold, gate about 1.40 wide, rail about 0.94 high. Window axes about 3.08, 6.59 and 10.10 from the west wall. East focal bay slightly north of the doorway axis (~0.14); fireplace axes roughly 2.79 either side of that bay. Platform about 3.18 wide, projecting 2.85, in two rises totaling 0.32.
+* [22 · Section looking east](https://cdn.loc.gov/service/pnp/habshaer/pa/pa0900/pa0939/sheet/00022v.jpg) and [26 · Hall walls](https://cdn.loc.gov/service/pnp/habshaer/pa/pa0900/pa0939/sheet/00026v.jpg). About 6.0 to plaster ceiling; column axes ±1.51 and ±4.53 along the hall, pedestal 1.12, capital top 5.05, arches spring near 3.65 with inner radius about 1.02. Door head 2.89. [27 · Scrolls](https://cdn.loc.gov/service/pnp/habshaer/pa/pa0900/pa0939/sheet/00027v.jpg) and [28 · Cornice, rosette and niches](https://cdn.loc.gov/service/pnp/habshaer/pa/pa0900/pa0939/sheet/00028v.jpg) inform the ornament.
+* [29 · North and east](https://cdn.loc.gov/service/pnp/habshaer/pa/pa0900/pa0939/sheet/00029v.jpg), [30 · South and west](https://cdn.loc.gov/service/pnp/habshaer/pa/pa0900/pa0939/sheet/00030v.jpg), [31 · Shell and leaf](https://cdn.loc.gov/service/pnp/habshaer/pa/pa0900/pa0939/sheet/00031v.jpg). Three 4-by-6-light sashes on each long window wall; about 1.42 wide, from 1.26 to 4.01 above the floor. Cove starts near 4.9 and reaches 6.0. Sheet 30 notes an out-of-square room. Here the walls are squared, corresponding axes aligned, and small differences between sides averaged. Treat most scaled locations as approximate to a decimetre or two. Carvings, paint, light, loose furnishings and boundaries beyond this visit are interpretations, not measurements.
+
+## Photographs and interpretation
+
+Jack E. Boucher, Historic American Buildings Survey, February 1959. The [photograph index](https://cdn.loc.gov/master/pnp/habshaer/pa/pa0900/pa0939/data/pa0939cap.pdf) (pp. 1, 3, 5) records the photographer, the woodwork stripped of paint during restoration and the corrected numbers for these views. Library of Congress, Prints & Photographs Division:
+
+* [40 · Central Hall, east wall, doorway leading to Assembly Room](https://www.loc.gov/pictures/collection/hh/item/pa0939.photos.139527p/) — HABS PA,51-PHILA,6--40, negative marked PA-1430-31.
+* [75 · Assembly Room, north wall](https://www.loc.gov/pictures/collection/hh/item/pa0939.photos.139562p/) — HABS PA,51-PHILA,6--75, negative marked PA-1430-66.
+
+The survey record reports no known restrictions on U.S. Government images, **not** a blanket release for copies from other sources. These two are Boucher's HABS interior photographs, not reproductions of earlier illustrations. The 1959 north wall has prominent fluted pilasters and a block cornice unlike sheet 29. The older east view (HABS 57) shows a closed triangular pediment and different mantel openings; the measured elevation shows a broken pediment and smaller fire chambers. The bar reads as continuous in the photos; sheet 9 shows swinging gates. Do not interpret these as simultaneous conditions.
+
+National Park Service: [Independence Hall](https://www.nps.gov/inde/learn/historyculture/places-independencehall.htm) for the Pennsylvania State House, meetings, founding documents and Rising Sun chair; [tour information](https://www.nps.gov/inde/planyourvisit/independencehalltickets.htm) for the arrangement of Windsor chairs, green-covered desks and presiding chair. No Park Service promotional images are reproduced.
+
+## Matching the camera
+
+Compare pairs each uncropped scan with a still rendered from the same geometry, materials and lights as the walk. These are estimated level cameras, not recovered camera records. The views shift the image plane instead of tilting the lens. Compare the window bars and column axes, not the outside borders of the negatives. The model does not imitate the photographs’ lighting, distortion or background scenery.
+
+* 40: facing east from (−2.36, 0), eye 1.64 m. On the 464 × 640 scan the shaft centres are near x=90 and 379, the arch spring near y=178 and the threshold near y=521. The lintel and curls are not exact matches. The modeled carvings simplify the pierced and layered details in the photograph.
+* 75: facing north from (8.12, 4.02), eye 1.59 m. On the 1024 × 741 scan the sash centres are near x=258, 556 and 855; the upper and lower edges near y=305 and 533. The slope of the rail on the left helps locate the camera independently of the window spacing. The viewpoint is for photography, not a walking stop; furniture varies between the two arrangements.
+
+The two local JPEGs are HABS photographs from the Library of Congress; the two WebP files are model renders, at twice the linear resolution for detail. See `src/plates.js` for the numerical projections and `src/plates.test.js` for their landmark checks.
